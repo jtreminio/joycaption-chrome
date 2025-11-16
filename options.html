@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>JoyCaption Chrome Settings</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 16px;
+        max-width: 800px;
+      }
+      h1 {
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+      h2 {
+        font-size: 16px;
+        margin-top: 20px;
+        margin-bottom: 8px;
+      }
+      label span {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      input[type="text"] {
+        width: 100%;
+        padding: 4px 6px;
+        box-sizing: border-box;
+      }
+      textarea {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      #jc-save-status {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #16a34a;
+      }
+      button[type="submit"] {
+        margin-top: 16px;
+        padding: 6px 12px;
+        font-size: 14px;
+        border-radius: 4px;
+        border: 1px solid #4b5563;
+        background: #111827;
+        color: #f9fafb;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>JoyCaption Chrome Settings</h1>
+    <form id="jc-options-form">
+      <section>
+        <h2>API</h2>
+        <label>
+          <span>API URL</span>
+          <input id="jc-api-url" type="text" />
+        </label>
+        <label style="margin-top: 8px; display: block;">
+          <span>API Key (optional)</span>
+          <input id="jc-api-key" type="text" />
+        </label>
+        <label style="margin-top: 8px; display: block;">
+          <span>Model ID</span>
+          <input id="jc-model-id" type="text" />
+        </label>
+      </section>
+
+      <section>
+        <h2>Default Prompt</h2>
+        <label>
+          <span>When you click “JoyCaption (Default)”</span>
+          <select id="jc-default-prompt"></select>
+        </label>
+      </section>
+
+      <section>
+        <h2>Prompt Templates</h2>
+        <div id="jc-prompts-container"></div>
+      </section>
+
+      <button type="submit">Save</button>
+      <div id="jc-save-status"></div>
+    </form>
+
+    <script type="module" src="build/options.js"></script>
+  </body>
+</html>

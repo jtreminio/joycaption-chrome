@@ -1,0 +1,27 @@
+{
+  "name": "joycaption-chrome",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Juan Treminio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jtreminio/joycaption-chrome"
+  },
+  "homepage": "https://github.com/jtreminio/joycaption-chrome",
+  "bugs": {
+    "url": "https://github.com/jtreminio/joycaption-chrome/issues"
+  },
+  "private": true,
+  "description": "JoyCaption Chrome extension with TypeScript background service worker.",
+  "scripts": {
+    "build": "esbuild src/background.ts src/overlay.ts src/options.ts --bundle --minify --format=esm --platform=browser --target=chrome110 --outdir=build",
+    "watch": "esbuild src/background.ts src/overlay.ts src/options.ts --bundle --minify --format=esm --platform=browser --target=chrome110 --outdir=build --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.273",
+    "esbuild": "^0.24.0",
+    "openai": "^4.68.4",
+    "typescript": "^5.4.0"
+  }
+}
