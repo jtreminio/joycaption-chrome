@@ -4,85 +4,321 @@
     <meta charset="utf-8" />
     <title>JoyCaption Chrome Settings</title>
     <style>
-      body {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-        margin: 16px;
-        max-width: 800px;
+      :root {
+        --bg-color: #f9fafb;
+        --card-bg: #ffffff;
+        --text-primary: #111827;
+        --text-secondary: #4b5563;
+        --border-color: #e5e7eb;
+        --primary-color: #2563eb;
+        --primary-hover: #1d4ed8;
+        --danger-color: #ef4444;
+        --danger-hover: #dc2626;
       }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-color: #111827;
+          --card-bg: #1f2937;
+          --text-primary: #f9fafb;
+          --text-secondary: #9ca3af;
+          --border-color: #374151;
+          --primary-color: #3b82f6;
+          --primary-hover: #2563eb;
+        }
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        margin: 0;
+        padding: 24px;
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
       h1 {
-        font-size: 20px;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 24px;
+        color: var(--text-primary);
+      }
+
+      h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 8px;
+      }
+
+      section {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: var(--text-secondary);
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: border-color 0.15s ease;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: none;
+      }
+
+      .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--primary-hover);
+      }
+
+      .btn-danger {
+        background-color: var(--danger-color);
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background-color: var(--danger-hover);
+      }
+
+      .btn-sm {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      .prompt-card {
+        background-color: var(--bg-color);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 16px;
         margin-bottom: 12px;
       }
-      h2 {
-        font-size: 16px;
-        margin-top: 20px;
-        margin-bottom: 8px;
+
+      .prompt-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
       }
-      label span {
-        display: block;
+
+      .prompt-title {
         font-weight: 600;
-        margin-bottom: 4px;
+        font-size: 15px;
       }
-      input[type="text"] {
-        width: 100%;
-        padding: 4px 6px;
-        box-sizing: border-box;
+
+      .prompt-actions {
+        display: flex;
+        gap: 8px;
       }
-      textarea {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      .save-bar {
+        position: sticky;
+        bottom: 24px;
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        padding: 12px 24px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-top: 24px;
       }
+
       #jc-save-status {
-        margin-top: 8px;
-        font-size: 12px;
-        color: #16a34a;
-      }
-      button[type="submit"] {
-        margin-top: 16px;
-        padding: 6px 12px;
         font-size: 14px;
+        font-weight: 500;
+      }
+
+      .status-success { color: #16a34a; }
+      .status-error { color: #dc2626; }
+
+      .prompt-card.draggable {
+        /* cursor: grab;  <-- Removed, now on handle */
+      }
+
+      .prompt-card.dragging {
+        opacity: 0.5;
+        background-color: var(--bg-color);
+        border: 2px dashed var(--primary-color);
+      }
+
+      .prompt-card.drag-over {
+        border-top: 2px solid var(--primary-color);
+      }
+
+      .drag-handle {
+        cursor: grab;
+        margin-right: 8px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+      }
+
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+
+      .model-input-group {
+        display: flex;
+        gap: 8px;
+      }
+
+      .model-input-group select {
+        flex-grow: 1;
+      }
+
+      .prompt-title-input {
+        background: transparent;
+        border: 1px solid transparent;
+        color: inherit;
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 4px 8px;
         border-radius: 4px;
-        border: 1px solid #4b5563;
-        background: #111827;
-        color: #f9fafb;
-        cursor: pointer;
+        flex-grow: 1;
+        margin-right: 8px;
+        transition: all 0.2s;
+      }
+
+      .prompt-title-input:focus {
+        border-color: var(--primary-color);
+        background-color: var(--bg-color);
+        outline: none;
+      }
+
+      .prompt-title-input:hover {
+        border-color: var(--border-color);
       }
     </style>
   </head>
   <body>
-    <h1>JoyCaption Chrome Settings</h1>
-    <form id="jc-options-form">
-      <section>
-        <h2>API</h2>
-        <label>
-          <span>API URL</span>
-          <input id="jc-api-url" type="text" />
-        </label>
-        <label style="margin-top: 8px; display: block;">
-          <span>API Key (optional)</span>
-          <input id="jc-api-key" type="text" />
-        </label>
-        <label style="margin-top: 8px; display: block;">
-          <span>Model ID</span>
-          <input id="jc-model-id" type="text" />
-        </label>
-      </section>
+    <div class="container">
+      <h1>JoyCaption Settings</h1>
+      <form id="jc-options-form">
+        <section>
+          <h2>API Configuration</h2>
+          <div class="form-group">
+            <label for="jc-api-url">API URL</label>
+            <input id="jc-api-url" type="text" />
+          </div>
+          <div class="form-group">
+            <label for="jc-api-key">API Key (optional)</label>
+            <input id="jc-api-key" type="text" />
+          </div>
+          <div class="form-group">
+            <label for="jc-model-id">Model ID</label>
+            <div class="model-input-group">
+              <select id="jc-model-id"></select>
+              <button id="jc-refresh-models" type="button" class="btn btn-sm" title="Refresh Models">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
 
-      <section>
-        <h2>Default Prompt</h2>
-        <label>
-          <span>When you click “JoyCaption (Default)”</span>
-          <select id="jc-default-prompt"></select>
-        </label>
-      </section>
+        <section>
+          <h2>Generation Parameters</h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label for="jc-temperature">Temperature</label>
+              <input id="jc-temperature" type="number" step="0.1" min="0" max="2" />
+            </div>
+            <div class="form-group">
+              <label for="jc-top-p">Top P</label>
+              <input id="jc-top-p" type="number" step="0.1" min="0" max="1" />
+            </div>
+            <div class="form-group">
+              <label for="jc-presence-penalty">Presence Penalty</label>
+              <input id="jc-presence-penalty" type="number" step="0.1" min="-2" max="2" />
+            </div>
+          </div>
+        </section>
 
-      <section>
-        <h2>Prompt Templates</h2>
-        <div id="jc-prompts-container"></div>
-      </section>
+        <section>
+          <h2>Default Prompt</h2>
+          <div class="form-group">
+            <label for="jc-default-prompt">When you click “JoyCaption (Default)”</label>
+            <select id="jc-default-prompt"></select>
+          </div>
+        </section>
 
-      <button type="submit">Save</button>
-      <div id="jc-save-status"></div>
-    </form>
+        <section>
+          <h2>Prompt Templates</h2>
+          <div id="jc-prompts-container"></div>
+
+          <div style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 24px;">
+            <h3 style="font-size: 16px; margin-bottom: 16px;">Add New Prompt</h3>
+            <div class="form-group">
+              <label for="jc-new-prompt-title">Title</label>
+              <input id="jc-new-prompt-title" type="text" placeholder="e.g., Creative Description" />
+            </div>
+            <div class="form-group">
+              <label for="jc-new-prompt-text">Prompt</label>
+              <textarea id="jc-new-prompt-text" rows="3" placeholder="Write a caption..."></textarea>
+            </div>
+            <button id="jc-add-prompt-btn" type="button" class="btn btn-primary">Add Prompt</button>
+          </div>
+        </section>
+
+        <div class="save-bar">
+          <div id="jc-save-status"></div>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
 
     <script type="module" src="build/options.js"></script>
   </body>

@@ -31,8 +31,9 @@ export async function generateCaptionForImage(
         ]
       }
     ],
-    temperature: 0.6,
-    max_tokens: 512,
+    temperature: settings.temperature,
+    top_p: settings.topP,
+    presence_penalty: settings.presencePenalty,
     stream: false
   });
 
@@ -43,4 +44,36 @@ export async function generateCaptionForImage(
   }
 
   return choice.trim();
+}
+
+export async function fetchAvailableModels(
+  apiUrl: string,
+  apiKey: string
+): Promise<string[]> {
+  let url = apiUrl;
+  if (!url.endsWith("/")) {
+    url += "/";
+  }
+  url += "models";
+
+  console.log("Fetching models from:", url);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`API responded with status ${response.status}: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  const models = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
+
+  return models
+    .map((m: any) => m.id)
+    .filter((id: any) => typeof id === "string" && id.length > 0);
 }

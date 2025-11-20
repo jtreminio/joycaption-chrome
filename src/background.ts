@@ -2,27 +2,52 @@ import * as settings from "./settings";
 import { loadSettings } from "./config";
 import { generateCaptionForImage } from "./api";
 
-chrome.runtime.onInstalled.addListener(() => {
-  // Default item that uses MENU_DEFAULT_PROMPT.
+async function setupContextMenus() {
+  await chrome.contextMenus.removeAll();
+
+  const config = await loadSettings();
+
+  // Parent item
+  const parentId = "joycaption-root";
   chrome.contextMenus.create({
-    id: settings.DEFAULT_MENU_ID,
-    title: "JoyCaption (Default)",
+    id: parentId,
+    title: "JoyCaption",
     contexts: ["image"]
   });
 
-  // Visual separator between the default entry and the rest of the prompts.
+  // Default item that uses MENU_DEFAULT_PROMPT.
+  chrome.contextMenus.create({
+    id: settings.DEFAULT_MENU_ID,
+    parentId: parentId,
+    title: "Default Prompt",
+    contexts: ["image"]
+  });
+
+  // Separator
   chrome.contextMenus.create({
     id: "joycaption-separator-1",
+    parentId: parentId,
     type: "separator",
     contexts: ["image"]
   });
 
-  for (const label of Object.keys(settings.MENU_PROMPTS)) {
+  for (const prompt of config.prompts) {
     chrome.contextMenus.create({
-      id: label,
-      title: label,
+      id: prompt.title,
+      parentId: parentId,
+      title: prompt.title,
       contexts: ["image"]
     });
+  }
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  setupContextMenus();
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "local" && changes.joycaptionSettings) {
+    setupContextMenus();
   }
 });
 
@@ -35,9 +60,11 @@ chrome.contextMenus.onClicked.addListener(
     let promptText: string | undefined;
 
     if (info.menuItemId === settings.DEFAULT_MENU_ID) {
-      promptText = config.menuPrompts[config.defaultPromptKey];
+      const defaultPrompt = config.prompts.find(p => p.title === config.defaultPromptKey);
+      promptText = defaultPrompt?.content;
     } else {
-      promptText = config.menuPrompts[info.menuItemId as string];
+      const prompt = config.prompts.find(p => p.title === info.menuItemId);
+      promptText = prompt?.content;
     }
 
     if (!promptText || !info.srcUrl) {
