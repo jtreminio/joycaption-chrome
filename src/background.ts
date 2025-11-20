@@ -78,11 +78,7 @@ chrome.contextMenus.onClicked.addListener(
     }
 
     try {
-      const imageDataUrl = await getImageDataUrlFromPage(
-        tab.id,
-        info.frameId,
-        info.srcUrl
-      );
+      const imageDataUrl = await fetchImageAsBase64(info.srcUrl);
 
       chrome.tabs.sendMessage(tab.id, {
         type: "joycaption:showOverlay",
@@ -108,68 +104,22 @@ chrome.contextMenus.onClicked.addListener(
   }
 );
 
-interface ImageDataUrlResult {
-  ok: boolean;
-  dataUrl?: string;
-  error?: string;
-}
-
-async function getImageDataUrlFromPage(
-  tabId: number,
-  frameId: number | undefined,
-  imageUrl: string
-): Promise<string> {
-  const target = typeof frameId === "number"
-    ? { tabId, frameIds: [frameId] }
-    : { tabId };
-
-  const [injectionResult] = await chrome.scripting.executeScript({
-      target,
-      func: (src: string): ImageDataUrlResult => {
-        const img = Array.from(document.images).find((el) => el.src === src) ?? null;
-
-        if (!img) {
-          return {
-            ok: false,
-            error: "Image element not found for src: " + src
-          };
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth || img.width;
-        canvas.height = img.naturalHeight || img.height;
-        const ctx = canvas.getContext("2d");
-
-        if (!ctx) {
-          return { ok: false, error: "Canvas 2D context not available." };
-        }
-
-        try {
-          ctx.drawImage(img, 0, 0);
-          const dataUrl = canvas.toDataURL("image/png");
-          return { ok: true, dataUrl };
-        } catch (e) {
-          return {
-            ok: false,
-            error: e instanceof Error ? e.message : String(e)
-          };
-        }
-      },
-      args: [imageUrl]
-    });
-
-  if (!injectionResult || !injectionResult.result) {
-    throw new Error("Failed to retrieve image data from page.");
+async function fetchImageAsBase64(url: string): Promise<string> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`);
   }
-
-  const result = injectionResult.result;
-  if (!result.ok) {
-    throw new Error(result.error || "Unknown error retrieving image data.");
-  }
-
-  if (!result.dataUrl) {
-    throw new Error("Image data URL missing from result.");
-  }
-
-  return result.dataUrl;
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("Failed to convert image to base64."));
+      }
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
 }

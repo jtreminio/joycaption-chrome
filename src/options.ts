@@ -268,4 +268,31 @@ document.addEventListener("DOMContentLoaded", async () => {
       statusEl.className = "status-error";
     }
   });
+
+  const resetBtn = byId<HTMLButtonElement>("jc-reset-btn");
+  resetBtn.addEventListener("click", async () => {
+    if (!confirm("Are you sure you want to reset all settings to their defaults? This action cannot be undone.")) {
+      return;
+    }
+
+    const defaultSettings: JoyCaptionSettings = {
+      apiUrl: defaults.API_URL,
+      apiKey: defaults.API_KEY,
+      modelId: defaults.MODEL_ID,
+      temperature: defaults.DEFAULT_TEMPERATURE,
+      topP: defaults.DEFAULT_TOP_P,
+      presencePenalty: defaults.DEFAULT_PRESENCE_PENALTY,
+      prompts: [...defaults.MENU_PROMPTS],
+      defaultPromptKey: defaults.DEFAULT_PROMPT_KEY
+    };
+
+    try {
+      await saveSettings(defaultSettings);
+      alert("Settings have been reset to defaults.");
+      window.location.reload();
+    } catch (err) {
+      console.error("JoyCaption: failed to reset settings", err);
+      alert("Failed to reset settings. See console.");
+    }
+  });
 });
